@@ -7,9 +7,11 @@ import {
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import { Toaster } from "@/components/ui/sonner";
 import appCss from "../index.css?url";
+import type { QueryClient } from "@tanstack/react-query";
 
-// biome-ignore lint/complexity/noBannedTypes: Required by TanStack Start
-export type RouterAppContext = {};
+export type RouterAppContext = {
+	queryClient: QueryClient;
+};
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({

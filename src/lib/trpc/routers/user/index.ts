@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "../../db";
-import { user } from "../../db/schema";
-import { protectedProcedure, publicProcedure, router } from "../init";
+import { db } from "../../../db";
+import { user } from "../../../db/schema";
+import { protectedProcedure, publicProcedure, router } from "../../init";
 
 export const userRouter = router({
 	me: protectedProcedure.query(async ({ ctx }) => {

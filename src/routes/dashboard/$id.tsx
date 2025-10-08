@@ -1,35 +1,38 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { useCurrentUser, useUpdateUser } from "@/lib/trpc";
+import { trpc, useUpdateUser } from "@/lib/trpc";
+import { getUserById } from "@/lib/trpc/routers/user/server";
 
-export const Route = createFileRoute("/dashboard")({
-	component: RouteComponent,
+export const Route = createFileRoute("/dashboard/$id")({
+	loader: async ({ params, context }) => {
+		await context.queryClient.ensureQueryData({
+			queryKey: [["user", "getById"], { input: params.id }],
+			queryFn: () => getUserById({ data: params.id }),
+		});
+	},
+	component: UserProfile,
 });
 
-function RouteComponent() {
-	const { data: user, isLoading } = useCurrentUser();
+function UserProfile() {
+	const { id } = Route.useParams();
+	const { data: user } = trpc.user.getById.useQuery(id);
 	const updateMutation = useUpdateUser();
 	const [name, setName] = useState("");
 
-	if (isLoading) {
-		return <div className="p-8">Loading...</div>;
-	}
-
 	if (!user) {
-		return <div className="p-8">Please log in to view this page.</div>;
+		return <div>User not found</div>;
 	}
 
-	const handleUpdate = async () => {
+	const handleUpdate = () => {
 		if (!name.trim()) return;
 		updateMutation.mutate({ name });
 		setName("");
 	};
 
 	return (
-		<div className="p-8">
-			<h1 className="mb-4 font-bold text-2xl">Dashboard</h1>
+		<div>
 			<div className="mb-6 rounded bg-gray-100 p-4">
-				<h2 className="mb-2 font-semibold text-lg">Your Profile</h2>
+				<h2 className="mb-2 font-semibold text-lg">User Profile (ID: {id})</h2>
 				<p>
 					<strong>Name:</strong> {user.name}
 				</p>

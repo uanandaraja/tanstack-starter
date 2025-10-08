@@ -1,4 +1,4 @@
-import { trpc } from "../client";
+import { trpc } from "../../client";
 
 export function useCurrentUser() {
 	return trpc.user.me.useQuery();
@@ -9,8 +9,7 @@ export function useUpdateUser() {
 
 	return trpc.user.update.useMutation({
 		onSuccess: () => {
-			utils.user.me.invalidate();
+			utils.user.invalidate();
 		},
 	});
 }
-
