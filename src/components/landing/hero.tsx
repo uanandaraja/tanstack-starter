@@ -1,11 +1,7 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
-import { AuthModal } from "@/components/auth-modal";
-import { Button } from "@/components/ui/button";
 import { useSession } from "@/lib/auth-client";
 
 export function Hero() {
-	const [authModalOpen, setAuthModalOpen] = useState(false);
 	const navigate = useNavigate();
 	const { data: session } = useSession();
 
@@ -13,7 +9,7 @@ export function Hero() {
 		if (session) {
 			navigate({ to: "/dashboard" });
 		} else {
-			setAuthModalOpen(true);
+			navigate({ to: "/auth" });
 		}
 	};
 
@@ -38,16 +34,15 @@ export function Hero() {
 						<li>Tanstack Query</li>
 					</ul>
 
-					<Button
+					<button
+						type="button"
 						onClick={handleLoginClick}
-						className="h-12 w-full font-semibold text-base"
+						className="h-12 w-full rounded-md bg-primary px-4 py-2 font-semibold text-base text-primary-foreground transition-colors hover:bg-primary/90"
 					>
 						Login
-					</Button>
+					</button>
 				</div>
 			</div>
-
-			<AuthModal open={authModalOpen} onOpenChange={setAuthModalOpen} />
 		</main>
 	);
 }

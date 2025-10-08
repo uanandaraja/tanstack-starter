@@ -1,3 +1,4 @@
+import type { QueryClient } from "@tanstack/react-query";
 import {
 	createRootRouteWithContext,
 	HeadContent,
@@ -5,9 +6,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import { Toaster } from "@/components/ui/sonner";
 import appCss from "../index.css?url";
-import type { QueryClient } from "@tanstack/react-query";
 
 export type RouterAppContext = {
 	queryClient: QueryClient;
@@ -63,7 +62,6 @@ function RootDocument() {
 				<div className="flex min-h-svh flex-col">
 					<Outlet />
 				</div>
-				<Toaster richColors />
 				<TanStackRouterDevtools position="bottom-left" />
 				<Scripts />
 			</body>
