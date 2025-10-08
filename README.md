@@ -93,33 +93,40 @@ This starter uses a hybrid approach combining tRPC, React Query, and Server Func
 // src/routes/dashboard/$id.tsx
 import { createFileRoute } from "@tanstack/react-router";
 import { trpc, useUpdateUser } from "@/lib/trpc";
-import { getUserById } from "@/lib/trpc/routers/user/server";
 
-// Loader: Prefetch data on SSR
 export const Route = createFileRoute("/dashboard/$id")({
-  loader: async ({ params, context }) => {
-    await context.queryClient.ensureQueryData({
-      queryKey: [["user", "getById"], { input: params.id }],
-      queryFn: () => getUserById({ data: params.id }),
-    });
-  },
   component: UserProfile,
 });
 
-// Component: Use cached data via tRPC hook
 function UserProfile() {
   const { id } = Route.useParams();
-  const { data: user } = trpc.user.getById.useQuery(id);
+  const { data: user, isLoading } = trpc.user.getById.useQuery(id);
   const updateMutation = useUpdateUser();
+  
+  if (isLoading) return <div>Loading...</div>;
+  if (!user) return <div>User not found</div>;
   
   // Mutation automatically invalidates cache
   const handleUpdate = () => {
     updateMutation.mutate({ name: "New Name" });
   };
   
-  return <div>{user?.name}</div>;
+  return <div>{user.name}</div>;
 }
 ```
+
+**When to use loaders vs tRPC hooks:**
+
+- **Use tRPC hooks directly** (recommended for most cases):
+  - Reactive data that changes frequently
+  - Components with mutations
+  - Client-side interactions
+  - No SSR requirements
+
+- **Use loaders** when you need:
+  - Server-side rendering for SEO
+  - Server-only operations (secrets, direct DB access)
+  - Prefetching critical data before navigation
 
 ## Adding New Features
 

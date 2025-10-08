@@ -1,23 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { trpc, useUpdateUser } from "@/lib/trpc";
-import { getUserById } from "@/lib/trpc/routers/user/server";
 
 export const Route = createFileRoute("/dashboard/$id")({
-	loader: async ({ params, context }) => {
-		await context.queryClient.ensureQueryData({
-			queryKey: [["user", "getById"], { input: params.id }],
-			queryFn: () => getUserById({ data: params.id }),
-		});
-	},
 	component: UserProfile,
 });
 
 function UserProfile() {
 	const { id } = Route.useParams();
-	const { data: user } = trpc.user.getById.useQuery(id);
+	const { data: user, isLoading } = trpc.user.getById.useQuery(id);
 	const updateMutation = useUpdateUser();
 	const [name, setName] = useState("");
+
+	if (isLoading) {
+		return <div>Loading...</div>;
+	}
 
 	if (!user) {
 		return <div>User not found</div>;
