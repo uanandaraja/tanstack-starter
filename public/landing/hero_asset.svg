@@ -1,0 +1,29 @@
+<svg width="1164" height="389" viewBox="0 0 1164 389" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M582 388.298V1.00002M194.702 388.298L194.702 1.00002" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M388.32 388.112C495.213 388.112 581.866 301.459 581.866 194.567C581.866 87.6748 495.213 1.02161 388.32 1.02161C281.428 1.02161 194.775 87.6748 194.775 194.567C194.775 301.459 281.428 388.112 388.32 388.112Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M388.298 388.298L388.298 1.00002M1.00027 388.298L1.00027 1.00002" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M194.568 388.112C301.46 388.112 388.113 301.459 388.113 194.567C388.113 87.6748 301.46 1.02161 194.568 1.02161C87.6757 1.02161 1.02246 87.6748 1.02246 194.567C1.02246 301.459 87.6757 388.112 194.568 388.112Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M388.328 388.165L581.89 194.603L388.328 1.04149L194.766 194.603L388.328 388.165Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M194.648 388.222L388.209 194.66L194.648 1.09801L1.08592 194.66L194.648 388.222Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M1.02246 1.02161L388.321 388.32" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M581.865 1.02161L194.567 388.32" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M1.02246 388.32L388.321 1.02161" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M581.865 388.32L194.567 1.02161" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M1163 388.298V1.00002M775.702 388.298V1.00002" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M969.32 388.112C1076.21 388.112 1162.87 301.459 1162.87 194.567C1162.87 87.6748 1076.21 1.02161 969.32 1.02161C862.428 1.02161 775.775 87.6748 775.775 194.567C775.775 301.459 862.428 388.112 969.32 388.112Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M969.298 388.298V1.00002M582 388.298V1.00002" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M775.568 388.112C882.46 388.112 969.113 301.459 969.113 194.567C969.113 87.6748 882.46 1.02161 775.568 1.02161C668.676 1.02161 582.022 87.6748 582.022 194.567C582.022 301.459 668.676 388.112 775.568 388.112Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M969.328 388.165L1162.89 194.603L969.328 1.04149L775.766 194.603L969.328 388.165Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M775.648 388.222L969.209 194.66L775.648 1.09801L582.086 194.66L775.648 388.222Z" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M582.022 1.02161L969.321 388.32" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M1162.87 1.02161L775.567 388.32" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M582.022 388.32L969.321 1.02161" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<path d="M1162.87 388.32L775.567 1.02161" stroke="#CACBE2" stroke-opacity="0.5" stroke-miterlimit="10"/>
+<rect width="1000" height="388" transform="translate(82)" fill="url(#paint0_linear_90_6410)"/>
+<defs>
+<linearGradient id="paint0_linear_90_6410" x1="500" y1="0" x2="500" y2="388" gradientUnits="userSpaceOnUse">
+<stop stop-color="#EBEBF6" stop-opacity="0"/>
+<stop offset="1" stop-color="#EBEBF6"/>
+</linearGradient>
+</defs>
+</svg>
