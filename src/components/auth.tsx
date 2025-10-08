@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui";
 import { authClient } from "@/lib/auth-client";
 
 export function Auth() {
@@ -28,11 +29,13 @@ export function Auth() {
 						Selamat datang, Mimin!
 					</h1>
 					<div className="flex flex-col gap-4 py-4">
-						<button
+						<Button
 							type="button"
 							onClick={handleGoogleSignIn}
 							disabled={isLoading}
-							className="flex h-12 w-full items-center justify-center gap-3 rounded-md border border-stroke bg-white px-4 py-2 text-foreground transition-colors hover:bg-gray-50"
+							variant="outline"
+							size="lg"
+							className="h-12 w-full gap-3 bg-white px-4 text-foreground hover:bg-gray-50 hover:text-foreground"
 						>
 							<svg
 								width="20"
@@ -62,7 +65,7 @@ export function Auth() {
 								/>
 							</svg>
 							{isLoading ? "Memuat..." : "Lanjutkan dengan Google"}
-						</button>
+						</Button>
 					</div>
 				</div>
 			</div>

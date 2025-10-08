@@ -14,6 +14,7 @@
 		"db:studio": "bunx --bun drizzle-kit studio"
 	},
 	"dependencies": {
+		"@base-ui-components/react": "^1.0.0-beta.4",
 		"@tailwindcss/vite": "^4.1.8",
 		"@tanstack/react-form": "^1.0.5",
 		"@tanstack/react-query": "^5.85.5",
