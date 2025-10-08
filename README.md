@@ -7,7 +7,7 @@ A modern full-stack React starter with end-to-end type safety.
 - **TanStack Start** - Full-stack React framework with SSR
 - **TanStack Router** - Type-safe file-based routing
 - **tRPC** - End-to-end typesafe APIs
-- **React Query** - Data fetching & caching (via tRPC)
+- **React Query** - Data fetching & caching (integrated with tRPC)
 - **Better Auth** - Authentication
 - **Drizzle ORM** - Type-safe database ORM
 - **PostgreSQL** - Database
@@ -21,24 +21,32 @@ src/
 ├── components/        # React components
 ├── lib/
 │   ├── auth.ts       # Better Auth config
-│   ├── db/           # Database setup & schema
-│   └── trpc/         # tRPC setup
-│       ├── context.ts              # Request context (session, user)
-│       ├── init.ts                 # tRPC procedures (public, protected)
-│       ├── client.ts               # tRPC React client
-│       ├── react.tsx               # tRPC provider
+│   ├── db/
+│   │   ├── index.ts  # Database client
+│   │   └── schema.ts # Drizzle schema
+│   └── trpc/
+│       ├── context.ts    # Request context (session, user)
+│       ├── init.ts       # tRPC procedures (public, protected)
+│       ├── client.ts     # tRPC React client
+│       ├── react.tsx     # tRPC provider
+│       ├── index.ts      # Exports
 │       └── routers/
-│           ├── _app.ts             # Main router
-│           ├── user.ts             # User procedures
-│           └── user.hooks.ts       # User hooks
-├── routes/           # File-based routes
-│   ├── __root.tsx    # Root layout
+│           ├── _app.ts   # Main router
+│           └── user/     # User feature
+│               ├── index.ts    # tRPC procedures
+│               ├── hooks.ts    # React Query hooks
+│               └── server.ts   # Server functions (for loaders)
+├── routes/           # File-based routes (Next.js-style)
+│   ├── __root.tsx    # Root layout with QueryClient context
 │   ├── index.tsx     # Home page
-│   ├── dashboard.tsx # Dashboard
+│   ├── dashboard.route.tsx  # Dashboard layout
+│   ├── dashboard/
+│   │   ├── index.tsx        # /dashboard (overview)
+│   │   └── $id.tsx          # /dashboard/:id (user profile)
 │   └── api/          # API routes
-│       ├── auth/     # Auth endpoints
-│       └── trpc.$.ts # tRPC handler
-└── router.tsx        # Router config
+│       ├── auth/$.ts        # Auth endpoints (Better Auth)
+│       └── trpc.$.ts        # tRPC handler
+└── router.tsx        # Router config with QueryClient
 ```
 
 ## Development
@@ -57,13 +65,80 @@ bun run db:push        # Push schema to DB
 bun run db:studio      # Open Drizzle Studio
 ```
 
-## Adding tRPC Procedures
+## Architecture Patterns
 
-### 1. Create a router
+### Data Fetching Strategy
+
+This starter uses a hybrid approach combining tRPC, React Query, and Server Functions:
+
+**1. Route Loaders (SSR)**
+- Use `ensureQueryData` in route loaders
+- Prefetches data on server-side rendering
+- Populates React Query cache before component renders
+
+**2. tRPC Hooks (Client)**
+- Use tRPC hooks in components
+- Read from React Query cache (populated by loader)
+- Provide loading states, refetch on focus, etc.
+- Mutations automatically invalidate cache
+
+**3. Server Functions**
+- Used in loaders for server-only operations
+- Same data source as tRPC procedures
+- Ensures cache key alignment
+
+### Example: Dashboard User Profile
+
+```tsx
+// src/routes/dashboard/$id.tsx
+import { createFileRoute } from "@tanstack/react-router";
+import { trpc, useUpdateUser } from "@/lib/trpc";
+import { getUserById } from "@/lib/trpc/routers/user/server";
+
+// Loader: Prefetch data on SSR
+export const Route = createFileRoute("/dashboard/$id")({
+  loader: async ({ params, context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: [["user", "getById"], { input: params.id }],
+      queryFn: () => getUserById({ data: params.id }),
+    });
+  },
+  component: UserProfile,
+});
+
+// Component: Use cached data via tRPC hook
+function UserProfile() {
+  const { id } = Route.useParams();
+  const { data: user } = trpc.user.getById.useQuery(id);
+  const updateMutation = useUpdateUser();
+  
+  // Mutation automatically invalidates cache
+  const handleUpdate = () => {
+    updateMutation.mutate({ name: "New Name" });
+  };
+  
+  return <div>{user?.name}</div>;
+}
+```
+
+## Adding New Features
+
+### 1. Create feature directory
+
+```
+src/lib/trpc/routers/posts/
+├── index.ts      # tRPC procedures
+├── hooks.ts      # React Query hooks
+└── server.ts     # Server functions
+```
+
+### 2. Define procedures
 
 ```ts
-// src/lib/trpc/routers/posts.ts
-import { router, publicProcedure, protectedProcedure } from "../init";
+// src/lib/trpc/routers/posts/index.ts
+import { z } from "zod";
+import { router, publicProcedure, protectedProcedure } from "../../init";
+import { db } from "../../../db";
 
 export const postsRouter = router({
   list: publicProcedure.query(async () => {
@@ -81,7 +156,36 @@ export const postsRouter = router({
 });
 ```
 
-### 2. Add to app router
+### 3. Create hooks
+
+```ts
+// src/lib/trpc/routers/posts/hooks.ts
+import { trpc } from "../../client";
+
+export function useCreatePost() {
+  const utils = trpc.useUtils();
+  
+  return trpc.posts.create.useMutation({
+    onSuccess: () => {
+      utils.posts.invalidate(); // Invalidate all post queries
+    },
+  });
+}
+```
+
+### 4. Create server function (for loaders)
+
+```ts
+// src/lib/trpc/routers/posts/server.ts
+import { createServerFn } from "@tanstack/react-start";
+import { db } from "../../../db";
+
+export const getPosts = createServerFn({ method: "GET" }).handler(async () => {
+  return db.query.posts.findMany();
+});
+```
+
+### 5. Add to app router
 
 ```ts
 // src/lib/trpc/routers/_app.ts
@@ -89,42 +193,37 @@ import { postsRouter } from "./posts";
 
 export const appRouter = router({
   user: userRouter,
-  posts: postsRouter,  // Add here
+  posts: postsRouter,
 });
 ```
 
-### 3. Create hooks (optional)
-
-```ts
-// src/lib/trpc/routers/posts.hooks.ts
-import { trpc } from "../client";
-
-export function usePosts() {
-  return trpc.posts.list.useQuery();
-}
-
-export function useCreatePost() {
-  const utils = trpc.useUtils();
-  return trpc.posts.create.useMutation({
-    onSuccess: () => utils.posts.list.invalidate(),
-  });
-}
-```
-
-### 4. Export hooks
+### 6. Export hooks
 
 ```ts
 // src/lib/trpc/index.ts
-export * from "./routers/posts.hooks";
+export * from "./routers/posts/hooks";
 ```
 
-### 5. Use in components
+### 7. Use in route
 
 ```tsx
-import { usePosts, useCreatePost } from "@/lib/trpc";
+// src/routes/posts/index.tsx
+import { createFileRoute } from "@tanstack/react-router";
+import { trpc, useCreatePost } from "@/lib/trpc";
+import { getPosts } from "@/lib/trpc/routers/posts/server";
+
+export const Route = createFileRoute("/posts/")({
+  loader: async ({ context }) => {
+    await context.queryClient.ensureQueryData({
+      queryKey: [["posts", "list"]],
+      queryFn: () => getPosts(),
+    });
+  },
+  component: Posts,
+});
 
 function Posts() {
-  const { data: posts } = usePosts();
+  const { data: posts } = trpc.posts.list.useQuery();
   const createPost = useCreatePost();
   
   return (
