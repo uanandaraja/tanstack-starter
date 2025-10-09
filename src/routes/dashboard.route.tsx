@@ -3,27 +3,16 @@ import {
 	Link,
 	Outlet,
 	redirect,
-	useRouter,
 	useLocation,
+	useRouter,
 } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { getRequest } from "@tanstack/react-start/server";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { auth } from "@/lib/auth";
 import { signOut } from "@/lib/auth-client";
 
-const getSessionFn = createServerFn({ method: "GET" }).handler(async () => {
-	const request = getRequest();
-	const session = await auth.api.getSession({
-		headers: request.headers,
-	});
-	return session;
-});
-
 export const Route = createFileRoute("/dashboard")({
-	beforeLoad: async () => {
-		const session = await getSessionFn();
+	beforeLoad: async ({ context }) => {
+		const session = context.session;
 		if (!session) {
 			throw redirect({ to: "/" });
 		}
@@ -57,19 +46,13 @@ function DashboardLayout() {
 
 				<Tabs value={activeTab} className="mb-6">
 					<TabsList>
-						<Link
-							to="/dashboard"
-							activeOptions={{ exact: true }}
-						>
+						<Link to="/dashboard" activeOptions={{ exact: true }}>
 							<TabsTrigger value="overview" asChild>
 								<span>Overview</span>
 							</TabsTrigger>
 						</Link>
 						{user && (
-							<Link
-								to="/dashboard/$id"
-								params={{ id: user.id }}
-							>
+							<Link to="/dashboard/$id" params={{ id: user.id }}>
 								<TabsTrigger value="profile" asChild>
 									<span>User Profile</span>
 								</TabsTrigger>

@@ -6,13 +6,19 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { getSession } from "@/lib/trpc/routers/user/server";
 import appCss from "../index.css?url";
 
 export type RouterAppContext = {
 	queryClient: QueryClient;
+	session?: Awaited<ReturnType<typeof getSession>> | null;
 };
 
 export const Route = createRootRouteWithContext<RouterAppContext>()({
+	beforeLoad: async () => {
+		const session = await getSession();
+		return { session };
+	},
 	head: () => ({
 		meta: [
 			{
