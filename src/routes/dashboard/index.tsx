@@ -1,20 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useCurrentUser } from "@/lib/trpc";
 
 export const Route = createFileRoute("/dashboard/")({
 	component: DashboardOverview,
 });
 
 function DashboardOverview() {
-	const { data: user, isLoading } = useCurrentUser();
-
-	if (isLoading) {
-		return <div>Loading...</div>;
-	}
-
-	if (!user) {
-		return <div>Please log in to view this page.</div>;
-	}
+	const { user } = Route.useRouteContext();
 
 	return (
 		<div className="rounded bg-gray-100 p-4">
