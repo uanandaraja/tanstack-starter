@@ -15,6 +15,25 @@ export const getSession = createServerFn({ method: "GET" }).handler(
 	},
 );
 
+export const getCurrentUser = createServerFn({ method: "GET" }).handler(
+	async () => {
+		const request = getRequest();
+		const session = await auth.api.getSession({
+			headers: request.headers,
+		});
+
+		if (!session?.user) {
+			return null;
+		}
+
+		const currentUser = await db.query.user.findFirst({
+			where: eq(user.id, session.user.id),
+		});
+
+		return currentUser;
+	},
+);
+
 export const getUserById = createServerFn({ method: "GET" })
 	.inputValidator((data: string) => data)
 	.handler(async ({ data }) => {

@@ -1,9 +1,9 @@
-import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
-import { useUpdateUser } from "@/lib/trpc";
+import { useCurrentUser, useUpdateUser } from "@/lib/trpc";
 
 export const Route = createFileRoute("/dashboard/$id")({
 	component: UserProfile,
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/dashboard/$id")({
 
 function UserProfile() {
 	const { id } = Route.useParams();
-	const { user } = Route.useRouteContext();
+	const { data: user } = useCurrentUser();
 	const router = useRouter();
 	const updateMutation = useUpdateUser();
 	const [name, setName] = useState("");
@@ -33,7 +33,7 @@ function UserProfile() {
 	};
 
 	if (!user) {
-		throw redirect({ to: "/auth" });
+		return null;
 	}
 
 	return (

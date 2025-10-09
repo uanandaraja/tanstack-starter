@@ -4,45 +4,38 @@ import {
 	Outlet,
 	redirect,
 	useLocation,
-	useRouter,
 } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
+import { DashboardHeader } from "@/components/dashboard-header";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { signOut } from "@/lib/auth-client";
+import { getCurrentUser } from "@/lib/trpc/routers/user/server";
 
 export const Route = createFileRoute("/dashboard")({
-	beforeLoad: async ({ context }) => {
+	loader: async ({ context }) => {
 		const session = context.session;
 		if (!session) {
 			throw redirect({ to: "/" });
 		}
+
+		await context.queryClient.ensureQueryData({
+			queryKey: [["user", "me"]],
+			queryFn: () => getCurrentUser(),
+		});
+
 		return { user: session.user };
 	},
 	component: DashboardLayout,
 });
 
 function DashboardLayout() {
-	const { user } = Route.useRouteContext();
-	const router = useRouter();
+	const { user } = Route.useLoaderData();
 	const location = useLocation();
 
-	// Determine active tab based on current route
 	const activeTab = location.pathname === "/dashboard" ? "overview" : "profile";
-
-	const handleSignOut = async () => {
-		await signOut();
-		router.navigate({ to: "/" });
-	};
 
 	return (
 		<div className="w-full px-4 py-8 sm:px-6 lg:px-8">
 			<div className="mx-auto max-w-4xl">
-				<div className="mb-6 flex items-center justify-between">
-					<h1 className="font-bold text-2xl">Dashboard</h1>
-					<Button variant="destructive" onClick={handleSignOut}>
-						Sign Out
-					</Button>
-				</div>
+				<DashboardHeader />
 
 				<Tabs value={activeTab} className="mb-6">
 					<TabsList>
