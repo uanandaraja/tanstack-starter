@@ -87,6 +87,48 @@ This starter uses a hybrid approach combining tRPC, React Query, and Server Func
 - Same data source as tRPC procedures
 - Ensures cache key alignment
 
+**⚠️ Critical: Avoiding Hydration Errors**
+
+To prevent hydration mismatches between server and client:
+
+1. **Use the same data source** - tRPC procedures and server functions must return identical data structures
+2. **Match query keys** - Loader `queryKey` must match tRPC's query key format: `[["router", "procedure"]]`
+3. **Consistent data access** - All components should use the same tRPC hooks, not mix loader data with hooks
+4. **Don't return data from loaders** - Let components read from React Query cache via tRPC hooks
+
+**Example of correct pattern:**
+
+```tsx
+// Route loader - prefetch only
+export const Route = createFileRoute("/dashboard")({
+  loader: async ({ context }) => {
+    // Prefetch into cache
+    await context.queryClient.ensureQueryData({
+      queryKey: [["user", "me"]], // Must match tRPC key format
+      queryFn: () => getCurrentUser(),
+    });
+    // Don't return data here
+  },
+  component: Dashboard,
+});
+
+// Component - read from cache
+function Dashboard() {
+  const { data: user } = useCurrentUser(); // Uses same cache
+  return <div>{user?.name}</div>;
+}
+
+// tRPC procedure - same data as server function
+export const userRouter = router({
+  me: protectedProcedure.query(async ({ ctx }) => {
+    // Must return same structure as getCurrentUser()
+    return db.query.user.findFirst({
+      where: eq(user.id, ctx.user.id),
+    });
+  }),
+});
+```
+
 ### Example: Dashboard User Profile
 
 ```tsx
@@ -221,8 +263,9 @@ import { getPosts } from "@/lib/trpc/routers/posts/server";
 
 export const Route = createFileRoute("/posts/")({
   loader: async ({ context }) => {
+    // Prefetch into React Query cache
     await context.queryClient.ensureQueryData({
-      queryKey: [["posts", "list"]],
+      queryKey: [["posts", "list"]], // Must match tRPC query key format
       queryFn: () => getPosts(),
     });
   },
@@ -230,6 +273,7 @@ export const Route = createFileRoute("/posts/")({
 });
 
 function Posts() {
+  // Reads from cache populated by loader
   const { data: posts } = trpc.posts.list.useQuery();
   const createPost = useCreatePost();
   
