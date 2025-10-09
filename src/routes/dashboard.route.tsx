@@ -3,10 +3,13 @@ import {
 	Link,
 	Outlet,
 	redirect,
+	useRouter,
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
+import { Button } from "@/components/ui/button";
 import { auth } from "@/lib/auth";
+import { signOut } from "@/lib/auth-client";
 
 const getSessionFn = createServerFn({ method: "GET" }).handler(async () => {
 	const request = getRequest();
@@ -29,10 +32,21 @@ export const Route = createFileRoute("/dashboard")({
 
 function DashboardLayout() {
 	const { user } = Route.useRouteContext();
+	const router = useRouter();
+
+	const handleSignOut = async () => {
+		await signOut();
+		router.navigate({ to: "/" });
+	};
 
 	return (
 		<div className="p-8">
-			<h1 className="mb-6 font-bold text-2xl">Dashboard</h1>
+			<div className="mb-6 flex items-center justify-between">
+				<h1 className="font-bold text-2xl">Dashboard</h1>
+				<Button variant="destructive" onClick={handleSignOut}>
+					Sign Out
+				</Button>
+			</div>
 
 			<div className="mb-6 flex gap-4">
 				<Link
