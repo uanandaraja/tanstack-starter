@@ -29,7 +29,7 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "Portal Admin - Ruang Ringkas",
+				title: "Tanstack Start-er",
 			},
 		],
 		links: [
