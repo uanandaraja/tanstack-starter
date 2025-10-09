@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { UpdateProfileForm } from "@/components/dashboard/update-profile-form";
-import { UserInfoCard } from "@/components/dashboard/user-info-card";
+import { UpdateProfileForm, UserInfoCard } from "@/components/dashboard";
 import { useCurrentUser } from "@/lib/trpc";
 
 export const Route = createFileRoute("/dashboard/$id")({

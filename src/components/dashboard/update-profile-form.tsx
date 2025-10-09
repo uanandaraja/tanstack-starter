@@ -1,4 +1,5 @@
 import { useForm } from "@tanstack/react-form";
+import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,6 +29,7 @@ export function UpdateProfileForm() {
 		onSubmit: async ({ value }) => {
 			await updateMutation.mutateAsync({ name: value.name });
 			form.reset();
+			toast.success("Profile updated successfully", { duration: 2000 });
 		},
 	});
 

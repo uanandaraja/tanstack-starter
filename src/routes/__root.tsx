@@ -6,6 +6,7 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import { Toaster } from "@/components/ui/sonner";
 import { getSession } from "@/lib/trpc/routers/user/server";
 import appCss from "../index.css?url";
 
@@ -68,6 +69,7 @@ function RootDocument() {
 				<div className="flex min-h-svh flex-col">
 					<Outlet />
 				</div>
+				<Toaster />
 				<TanStackRouterDevtools position="bottom-left" />
 				<Scripts />
 			</body>
