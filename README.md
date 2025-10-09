@@ -35,6 +35,7 @@ src/
 │           └── user/     # User feature
 │               ├── index.ts    # tRPC procedures
 │               ├── hooks.ts    # React Query hooks
+│               ├── keys.ts     # Query keys
 │               └── server.ts   # Server functions (for loaders)
 ├── routes/           # File-based routes (Next.js-style)
 │   ├── __root.tsx    # Root layout with QueryClient context
@@ -92,33 +93,44 @@ This starter uses a hybrid approach combining tRPC, React Query, and Server Func
 To prevent hydration mismatches between server and client:
 
 1. **Use the same data source** - tRPC procedures and server functions must return identical data structures
-2. **Match query keys** - Loader `queryKey` must match tRPC's query key format: `[["router", "procedure"]]`
-3. **Consistent data access** - All components should use the same tRPC hooks, not mix loader data with hooks
-4. **Don't return data from loaders** - Let components read from React Query cache via tRPC hooks
+2. **Centralize query keys** - Define query keys in a `keys.ts` file to ensure consistency across loaders and hooks
+3. **Match query keys** - Loader `queryKey` must match tRPC's query key format: `[["router", "procedure"]]`
+4. **Consistent data access** - All components should use the same tRPC hooks, not mix loader data with hooks
+5. **Don't return data from loaders** - Let components read from React Query cache via tRPC hooks
 
 **Example of correct pattern:**
 
 ```tsx
-// Route loader - prefetch only
+// 1. Define query keys in keys.ts
+// src/lib/trpc/routers/user/keys.ts
+export const userKeys = {
+  all: [["user"]] as const,
+  me: [["user", "me"]] as const,
+  byId: (id: string) => [["user", "getById"], { input: id }] as const,
+};
+
+// 2. Route loader - prefetch using centralized keys
+// src/routes/dashboard.route.tsx
+import { userKeys } from "@/lib/trpc";
+
 export const Route = createFileRoute("/dashboard")({
   loader: async ({ context }) => {
-    // Prefetch into cache
     await context.queryClient.ensureQueryData({
-      queryKey: [["user", "me"]], // Must match tRPC key format
+      queryKey: userKeys.me, // Using centralized key
       queryFn: () => getCurrentUser(),
     });
-    // Don't return data here
   },
   component: Dashboard,
 });
 
-// Component - read from cache
+// 3. Component - read from cache
 function Dashboard() {
   const { data: user } = useCurrentUser(); // Uses same cache
   return <div>{user?.name}</div>;
 }
 
-// tRPC procedure - same data as server function
+// 4. tRPC procedure - same data as server function
+// src/lib/trpc/routers/user/index.ts
 export const userRouter = router({
   me: protectedProcedure.query(async ({ ctx }) => {
     // Must return same structure as getCurrentUser()
@@ -178,6 +190,7 @@ function UserProfile() {
 src/lib/trpc/routers/posts/
 ├── index.ts      # tRPC procedures
 ├── hooks.ts      # React Query hooks
+├── keys.ts       # Query keys
 └── server.ts     # Server functions
 ```
 
@@ -205,11 +218,23 @@ export const postsRouter = router({
 });
 ```
 
-### 3. Create hooks
+### 3. Define query keys
+
+```ts
+// src/lib/trpc/routers/posts/keys.ts
+export const postsKeys = {
+  all: [["posts"]] as const,
+  list: [["posts", "list"]] as const,
+  byId: (id: string) => [["posts", "byId"], { input: id }] as const,
+};
+```
+
+### 4. Create hooks
 
 ```ts
 // src/lib/trpc/routers/posts/hooks.ts
 import { trpc } from "../../client";
+import { postsKeys } from "./keys";
 
 export function useCreatePost() {
   const utils = trpc.useUtils();
@@ -220,9 +245,12 @@ export function useCreatePost() {
     },
   });
 }
+
+// Export query keys for use in loaders
+export { postsKeys };
 ```
 
-### 4. Create server function (for loaders)
+### 5. Create server function (for loaders)
 
 ```ts
 // src/lib/trpc/routers/posts/server.ts
@@ -234,7 +262,7 @@ export const getPosts = createServerFn({ method: "GET" }).handler(async () => {
 });
 ```
 
-### 5. Add to app router
+### 7. Add to app router
 
 ```ts
 // src/lib/trpc/routers/_app.ts
@@ -246,26 +274,27 @@ export const appRouter = router({
 });
 ```
 
-### 6. Export hooks
+### 8. Export hooks and keys
 
 ```ts
 // src/lib/trpc/index.ts
 export * from "./routers/posts/hooks";
+export { postsKeys } from "./routers/posts/keys";
 ```
 
-### 7. Use in route
+### 9. Use in route
 
 ```tsx
 // src/routes/posts/index.tsx
 import { createFileRoute } from "@tanstack/react-router";
-import { trpc, useCreatePost } from "@/lib/trpc";
+import { trpc, useCreatePost, postsKeys } from "@/lib/trpc";
 import { getPosts } from "@/lib/trpc/routers/posts/server";
 
 export const Route = createFileRoute("/posts/")({
   loader: async ({ context }) => {
-    // Prefetch into React Query cache
+    // Prefetch into React Query cache using centralized key
     await context.queryClient.ensureQueryData({
-      queryKey: [["posts", "list"]], // Must match tRPC query key format
+      queryKey: postsKeys.list, // Using centralized key
       queryFn: () => getPosts(),
     });
   },
