@@ -36,7 +36,7 @@ export function Auth() {
 							disabled={isLoading}
 							variant="outline"
 							size="lg"
-							className="h-12 w-full gap-3 bg-white px-4 text-foreground hover:bg-gray-50 hover:text-foreground"
+							className="h-12 w-full gap-3"
 						>
 							<GoogleIcon />
 							{isLoading ? "Memuat..." : "Lanjutkan dengan Google"}
