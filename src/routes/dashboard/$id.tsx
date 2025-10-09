@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect, useRouter } from "@tanstack/react-router";
 import { useState } from "react";
 import { trpc, useUpdateUser } from "@/lib/trpc";
 
@@ -8,23 +8,27 @@ export const Route = createFileRoute("/dashboard/$id")({
 
 function UserProfile() {
 	const { id } = Route.useParams();
-	const { data: user, isLoading } = trpc.user.getById.useQuery(id);
+	const { user } = Route.useRouteContext();
+	const router = useRouter();
 	const updateMutation = useUpdateUser();
 	const [name, setName] = useState("");
 
-	if (isLoading) {
-		return <div>Loading...</div>;
-	}
-
-	if (!user) {
-		return <div>User not found</div>;
-	}
-
 	const handleUpdate = () => {
 		if (!name.trim()) return;
-		updateMutation.mutate({ name });
-		setName("");
+		updateMutation.mutate(
+			{ name },
+			{
+				onSuccess: () => {
+					router.invalidate({ filter: (match) => match.routeId === '/dashboard' });
+					setName("");
+				},
+			}
+		);
 	};
+
+	if (!user) {
+		throw redirect({ to: "/auth" });
+	}
 
 	return (
 		<div>
