@@ -1,4 +1,5 @@
 import { trpc } from "../../client";
+import { userKeys } from "./keys";
 
 export function useCurrentUser() {
 	return trpc.user.me.useQuery();
@@ -13,3 +14,6 @@ export function useUpdateUser() {
 		},
 	});
 }
+
+// Export query keys for use in loaders
+export { userKeys };

@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { DashboardHeader } from "@/components/dashboard";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useCurrentUser } from "@/lib/trpc";
+import { useCurrentUser, userKeys } from "@/lib/trpc";
 import { getCurrentUser } from "@/lib/trpc/routers/user/server";
 
 export const Route = createFileRoute("/dashboard")({
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/dashboard")({
 		}
 
 		await context.queryClient.ensureQueryData({
-			queryKey: [["user", "me"]],
+			queryKey: userKeys.me,
 			queryFn: () => getCurrentUser(),
 		});
 	},
