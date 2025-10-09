@@ -4,10 +4,12 @@ import {
 	Outlet,
 	redirect,
 	useRouter,
+	useLocation,
 } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { auth } from "@/lib/auth";
 import { signOut } from "@/lib/auth-client";
 
@@ -33,6 +35,10 @@ export const Route = createFileRoute("/dashboard")({
 function DashboardLayout() {
 	const { user } = Route.useRouteContext();
 	const router = useRouter();
+	const location = useLocation();
+
+	// Determine active tab based on current route
+	const activeTab = location.pathname === "/dashboard" ? "overview" : "profile";
 
 	const handleSignOut = async () => {
 		await signOut();
@@ -40,46 +46,40 @@ function DashboardLayout() {
 	};
 
 	return (
-		<div className="p-8">
-			<div className="mb-6 flex items-center justify-between">
-				<h1 className="font-bold text-2xl">Dashboard</h1>
-				<Button variant="destructive" onClick={handleSignOut}>
-					Sign Out
-				</Button>
-			</div>
+		<div className="w-full px-4 py-8 sm:px-6 lg:px-8">
+			<div className="mx-auto max-w-4xl">
+				<div className="mb-6 flex items-center justify-between">
+					<h1 className="font-bold text-2xl">Dashboard</h1>
+					<Button variant="destructive" onClick={handleSignOut}>
+						Sign Out
+					</Button>
+				</div>
 
-			<div className="mb-6 flex gap-4">
-				<Link
-					to="/dashboard"
-					className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300"
-					activeProps={{
-						className: "font-bold text-black",
-					}}
-					inactiveProps={{
-						className: "text-gray-600",
-					}}
-					activeOptions={{ exact: true }}
-				>
-					Overview
-				</Link>
-				{user && (
-					<Link
-						to="/dashboard/$id"
-						params={{ id: user.id }}
-						className="rounded bg-gray-200 px-4 py-2 hover:bg-gray-300"
-						activeProps={{
-							className: "font-bold text-black",
-						}}
-						inactiveProps={{
-							className: "text-gray-600",
-						}}
-					>
-						User Profile
-					</Link>
-				)}
-			</div>
+				<Tabs value={activeTab} className="mb-6">
+					<TabsList>
+						<Link
+							to="/dashboard"
+							activeOptions={{ exact: true }}
+						>
+							<TabsTrigger value="overview" asChild>
+								<span>Overview</span>
+							</TabsTrigger>
+						</Link>
+						{user && (
+							<Link
+								to="/dashboard/$id"
+								params={{ id: user.id }}
+							>
+								<TabsTrigger value="profile" asChild>
+									<span>User Profile</span>
+								</TabsTrigger>
+							</Link>
+						)}
+					</TabsList>
+				</Tabs>
 
-			<Outlet />
+				<Outlet />
+			</div>
 		</div>
 	);
 }
