@@ -6,7 +6,10 @@ import { protectedProcedure, publicProcedure, router } from "../../init";
 
 export const userRouter = router({
 	me: protectedProcedure.query(async ({ ctx }) => {
-		return ctx.user;
+		const result = await db.query.user.findFirst({
+			where: eq(user.id, ctx.user.id),
+		});
+		return result;
 	}),
 
 	getById: publicProcedure

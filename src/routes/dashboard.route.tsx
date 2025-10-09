@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { DashboardHeader } from "@/components/dashboard";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useCurrentUser } from "@/lib/trpc";
 import { getCurrentUser } from "@/lib/trpc/routers/user/server";
 
 export const Route = createFileRoute("/dashboard")({
@@ -20,14 +21,12 @@ export const Route = createFileRoute("/dashboard")({
 			queryKey: [["user", "me"]],
 			queryFn: () => getCurrentUser(),
 		});
-
-		return { user: session.user };
 	},
 	component: DashboardLayout,
 });
 
 function DashboardLayout() {
-	const { user } = Route.useLoaderData();
+	const { data: user } = useCurrentUser();
 	const location = useLocation();
 
 	const activeTab = location.pathname === "/dashboard" ? "overview" : "profile";
