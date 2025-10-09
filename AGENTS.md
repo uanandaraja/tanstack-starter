@@ -64,3 +64,10 @@ src/lib/trpc/routers/{feature}/
 - Use TypeScript strictly - avoid `any` types
 - Maintain consistent error handling patterns
 - Use Biome for linting and formatting (`bun run check`)
+
+### Styling Guidelines
+
+- **DO NOT hardcode Tailwind colors** - Always use colors defined in `src/index.css`
+- Reference CSS custom properties from `:root` and `.dark` sections
+- Use semantic color tokens like `bg-background`, `text-foreground`, `border-border`, etc.
+- For custom colors, define them in `@theme inline` section of `index.css` first
