@@ -2,6 +2,8 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Item } from "@/components/ui/item";
 import { Label } from "@/components/ui/label";
 import { useCurrentUser, useUpdateUser } from "@/lib/trpc";
 
@@ -17,7 +19,8 @@ function UserProfile() {
 	const [name, setName] = useState("");
 	const nameInputId = useId();
 
-	const handleUpdate = () => {
+	const handleUpdate = (e: React.FormEvent) => {
+		e.preventDefault();
 		if (!name.trim()) return;
 		updateMutation.mutate(
 			{ name },
@@ -57,26 +60,23 @@ function UserProfile() {
 					<CardTitle>Update Your Name</CardTitle>
 				</CardHeader>
 				<CardContent>
-					<div className="space-y-4">
-						<div className="space-y-2">
-							<Label htmlFor={nameInputId}>New Name</Label>
-							<input
-								id={nameInputId}
-								type="text"
-								value={name}
-								onChange={(e) => setName(e.target.value)}
-								placeholder="Enter new name"
-								className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:font-medium file:text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-							/>
-						</div>
-						<Button
-							type="button"
-							onClick={handleUpdate}
-							disabled={updateMutation.isPending}
-						>
-							{updateMutation.isPending ? "Updating..." : "Update"}
-						</Button>
-					</div>
+					<Item variant="outline">
+						<form onSubmit={handleUpdate} className="space-y-3 p-4">
+							<div className="space-y-2">
+								<Label htmlFor={nameInputId}>New Name</Label>
+								<Input
+									id={nameInputId}
+									type="text"
+									value={name}
+									onChange={(e) => setName(e.target.value)}
+									placeholder="Enter new name"
+								/>
+							</div>
+							<Button type="submit" disabled={updateMutation.isPending}>
+								{updateMutation.isPending ? "Updating..." : "Update"}
+							</Button>
+						</form>
+					</Item>
 				</CardContent>
 			</Card>
 		</div>
