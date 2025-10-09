@@ -26,19 +26,8 @@ export const getCurrentUser = createServerFn({ method: "GET" }).handler(
 			return null;
 		}
 
-		const currentUser = await db.query.user.findFirst({
+		return await db.query.user.findFirst({
 			where: eq(user.id, session.user.id),
 		});
-
-		return currentUser;
 	},
 );
-
-export const getUserById = createServerFn({ method: "GET" })
-	.inputValidator((data: string) => data)
-	.handler(async ({ data }) => {
-		const result = await db.query.user.findFirst({
-			where: eq(user.id, data),
-		});
-		return result;
-	});

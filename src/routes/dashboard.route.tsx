@@ -19,7 +19,7 @@ export const Route = createFileRoute("/dashboard")({
 		await context.queryClient.ensureQueryData({
 			queryKey: [["user", "me"]],
 			queryFn: () => getCurrentUser(),
-		});
+		})
 
 		return { user: session.user };
 	},
